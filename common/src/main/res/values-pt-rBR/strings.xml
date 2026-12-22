@@ -763,4 +763,6 @@
         <item quantity="one">%s segundo</item>
         <item quantity="other">%s segundos</item>
     </plurals>
+    <string name="lumen_adaptive_video">Qualidade automática (começa baixa e sobe)</string>
+    <string name="lumen_adaptive_video_desc">Pode travar ou repetir a imagem em algumas TVs. Desligado = qualidade fixa, mais estável</string>
 </resources>

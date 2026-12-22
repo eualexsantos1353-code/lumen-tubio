@@ -110,6 +110,8 @@ import okhttp3.Response;
 
 public class Utils {
     public static final String[] KNOWN_PACKAGES = {
+            "app.lumen.tubio",
+            "app.lumen.tubio.debug",
             "app.tubio",
             "app.tubio.debug",
             "com.liskovsoft.smarttubetv.beta",

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="releases_url" translatable="false">https://github.com/abdoatsss/tubio/releases</string>
-    <string name="sources_url" translatable="false">https://github.com/abdoatsss/tubio</string>
+    <string name="releases_url" translatable="false">https://github.com/eualexsantos1353-code/lumen-tubio/releases</string>
+    <string name="sources_url" translatable="false">https://github.com/eualexsantos1353-code/lumen-tubio</string>
     <string name="web_site_url" translatable="false">https://smarttubeapp.github.io</string>
     <string name="content_block_provider" translatable="false">SponsorBlock</string>
     <string name="content_block_provider_url" translatable="false">https://sponsor.ajay.app</string>

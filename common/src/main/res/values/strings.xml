@@ -763,4 +763,6 @@
         <item quantity="one">%s second</item>
         <item quantity="other">%s seconds</item>
     </plurals>
+    <string name="lumen_adaptive_video">Auto quality (starts low, steps up)</string>
+    <string name="lumen_adaptive_video_desc">May freeze or loop the picture on some TVs. Off = fixed quality, more stable</string>
 </resources>

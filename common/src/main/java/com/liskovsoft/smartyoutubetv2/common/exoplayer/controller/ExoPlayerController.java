@@ -55,6 +55,7 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     // TUBIO: last speed asked for. ExoPlayer reports the new speed only once it's applied (not while paused)
     private float mRequestedSpeed = -1;
     private PlayerView mPlayerView;
+    private final VideoFreezeWatchdog mFreezeWatchdog = new VideoFreezeWatchdog(); // LUMEN
     private VolumeBooster mVolumeBooster;
     private boolean mIsEnded;
     private Runnable mOnVideoLoaded;
@@ -83,13 +84,13 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     }
 
     public void openSabr(MediaItemFormatInfo formatInfo) {
-        mAdaptiveVideo = !formatInfo.isLive(); // TUBIO: start low, step up (VOD)
+        mAdaptiveVideo = !formatInfo.isLive() && PlayerTweaksData.instance(mContext).isAdaptiveVideoEnabled(); // LUMEN: fixed quality by default (adaptive switches froze/looped video on some TVs)
         MediaSource mediaSource = mMediaSourceFactory.fromSabrFormatInfo(formatInfo);
         openMediaSource(mediaSource);
     }
 
     public void openDash(MediaItemFormatInfo formatInfo) {
-        mAdaptiveVideo = !formatInfo.isLive(); // TUBIO: start low, step up (VOD)
+        mAdaptiveVideo = !formatInfo.isLive() && PlayerTweaksData.instance(mContext).isAdaptiveVideoEnabled(); // LUMEN: fixed quality by default (adaptive switches froze/looped video on some TVs)
         MediaSource mediaSource = mMediaSourceFactory.fromDashFormatInfo(formatInfo);
         openMediaSource(mediaSource);
     }
@@ -151,6 +152,7 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     private void openMediaSource(MediaSource mediaSource) {
         resetPlayerState(); // fixes occasional video artifacts and problems with quality switching
         setQualityInfo("");
+        mFreezeWatchdog.reset(); // LUMEN
 
         mTrackSelectorManager.setAdaptiveVideoEnabled(mAdaptiveVideo);
         mAdaptiveVideo = false;
@@ -248,6 +250,7 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
         mPlayer = player;
         mRequestedSpeed = -1;
         player.addListener(this);
+        mFreezeWatchdog.attach(player); // LUMEN
     }
 
     //@Override
@@ -548,6 +551,7 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
             return;
         }
 
+        mFreezeWatchdog.detach(); // LUMEN
         try {
             mPlayer.removeListener(this);
             mPlayer.stop(true); // Cause input lags due to high cpu load?

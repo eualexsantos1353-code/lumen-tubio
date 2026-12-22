@@ -599,6 +599,12 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setAltPresetsEnabled(option.isSelected()),
                 mPlayerTweaksData.isAltPresetsEnabled()));
 
+        // LUMEN: adaptive quality is opt-in (fixed quality avoids frozen/looping video on some TVs)
+        options.add(UiOptionItem.from(getContext().getString(R.string.lumen_adaptive_video),
+                getContext().getString(R.string.lumen_adaptive_video_desc),
+                option -> mPlayerTweaksData.setAdaptiveVideoEnabled(option.isSelected()),
+                mPlayerTweaksData.isAdaptiveVideoEnabled()));
+
         options.add(UiOptionItem.from(getContext().getString(R.string.prefer_avc_over_vp9),
                 getContext().getString(R.string.prefer_avc_over_vp9_desc),
                 option -> mPlayerTweaksData.setAvcOverVp9Preferred(option.isSelected()),

@@ -109,9 +109,9 @@ public class ExoPlayerInitializer {
         // Default values
         int minBufferMs = 30_000;
         int maxBufferMs = 30_000;
-        // TUBIO: start as soon as 1s is buffered (YouTube's own clients do the same); the buffer keeps filling while playing
-        int bufferForPlaybackMs = 1_000;
-        int bufferForPlaybackAfterRebufferMs = 3_000;
+        // LUMEN: back to SmartTube's safe start (Tubio's 1s start let video run dry while audio kept playing)
+        int bufferForPlaybackMs = 2_500;
+        int bufferForPlaybackAfterRebufferMs = 5_000;
 
         switch (mPlayerData.getVideoBufferType()) {
             case PlayerData.BUFFER_HIGHEST:

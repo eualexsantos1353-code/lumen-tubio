@@ -26,12 +26,12 @@ android {
         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
         // Tubio ships as ONE build (no beta/stable/fdroid flavors). Library modules still declare
         // SmartTube's flavors, so always consume their "stfdroid" variant (no Google services).
-        applicationId "app.tubio"
+        applicationId "app.lumen.tubio"
         minSdkVersion 26 // Android 8.0+ (required by embedded Tubio Music Compose/Media3 modules)
         targetSdkVersion project.properties.compileSdkVersion
         missingDimensionStrategy 'default', 'stfdroid'
-        versionCode 2483
-        versionName "1.0.6"
+        versionCode 2484
+        versionName "1.0.6-L1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
 
@@ -110,7 +110,7 @@ android {
     // https://stackoverflow.com/questions/18332474/how-to-set-versionname-in-apk-filename-using-gradle
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            def project = "Tubio"
+            def project = "LumenTubio"
             def buildType = variant.buildType.name.take(1)
             def version = variant.versionName
             def arch = output.getFilter(com.android.build.OutputFile.ABI)

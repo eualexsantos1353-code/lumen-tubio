@@ -3,6 +3,6 @@
     <!-- Official release builds only: the update manifest the release workflow attaches to the latest GitHub release.
          Debug builds (app.tubio.debug) keep the empty list from common and never check. -->
     <string-array name="update_urls">
-        <item>https://github.com/abdoatsss/tubio/releases/latest/download/tubio.json</item>
+        <item>https://github.com/eualexsantos1353-code/lumen-tubio/releases/latest/download/tubio.json</item>
     </string-array>
 </resources>

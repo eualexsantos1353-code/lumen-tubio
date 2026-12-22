@@ -75,7 +75,7 @@ jobs:
           gradle = open("smarttubetv/build.gradle").read()
           code = int(re.search(r"versionCode\s+(\d+)", gradle).group(1))
           name = re.search(r'versionName\s+"([^"]+)"', gradle).group(1)
-          base = "https://github.com/abdoatsss/tubio/releases/download/" + tag + "/"
+          base = "https://github.com/eualexsantos1353-code/lumen-tubio/releases/download/" + tag + "/"
           package = {}
           for apk in sorted(glob.glob("smarttubetv/build/outputs/apk/release/*.apk")):
               file = os.path.basename(apk)

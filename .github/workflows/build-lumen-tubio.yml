@@ -1,0 +1,97 @@
+# LUMEN TUBIO: builds the signed APK and publishes a release that the in-app updater reads
+# (smarttubetv/src/release/res/values/update_urls.xml -> releases/latest/download/tubio.json).
+name: Build Lumen Tubio
+
+on:
+  workflow_dispatch:
+    inputs:
+      changelog:
+        description: "Novidades (uma por linha, separadas por |)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: lumen-tubio-1.1.${{ github.run_number }}
+      VCODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Apply Tubio's library patches
+        run: |
+          git -C MediaServiceCore apply ../patches/MediaServiceCore.patch
+          git -C SharedModules apply ../patches/SharedModules.patch
+
+      - name: Set version
+        run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode $((3000 + VCODE))/; s/versionName \"[^\"]+\"/versionName \"1.1.${VCODE}\"/" smarttubetv/build.gradle
+          grep -nE "versionCode|versionName" smarttubetv/build.gradle | head -2
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Decode signing key
+        env:
+          LUMEN_KEYSTORE_B64: ${{ secrets.LUMEN_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$LUMEN_KEYSTORE_B64" ]; then
+            echo "::error::Falta o segredo LUMEN_KEYSTORE_B64 (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          echo "$LUMEN_KEYSTORE_B64" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/lumen-tubio.jks"
+
+      - name: Build signed release APKs
+        env:
+          TUBIO_KEYSTORE_FILE: ${{ runner.temp }}/lumen-tubio.jks
+          TUBIO_KEYSTORE_PASSWORD: lumentubio
+          TUBIO_KEY_ALIAS: lumentubio
+          TUBIO_KEY_PASSWORD: lumentubio
+        run: ./gradlew --no-daemon :smarttubetv:assembleRelease
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/lumen-tubio.jks"
+
+      - name: Write update manifest
+        env:
+          CHANGELOG: ${{ github.event.inputs.changelog }}
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, re
+          tag = os.environ["TAG"]
+          gradle = open("smarttubetv/build.gradle").read()
+          code = int(re.search(r"versionCode\s+(\d+)", gradle).group(1))
+          name = re.search(r'versionName\s+"([^"]+)"', gradle).group(1)
+          base = "https://github.com/eualexsantos1353-code/lumen-tubio/releases/download/" + tag + "/"
+          package = {}
+          for apk in sorted(glob.glob("smarttubetv/build/outputs/apk/release/*.apk")):
+              file = os.path.basename(apk)
+              abi = file[:-4].split("_")[-1]
+              if abi == "universal":
+                  package["downloadUrl"] = base + file
+              else:
+                  package["downloadUrlList_" + abi] = [base + file]
+          lines = [l.strip() for l in os.environ.get("CHANGELOG", "").split("|") if l.strip()] or ["Lumen Tubio " + name]
+          manifest = {"package": package, name: {"versionCode": code, "changelog": lines}}
+          json.dump(manifest, open("smarttubetv/build/outputs/apk/release/tubio.json", "w"), indent=2, ensure_ascii=False)
+          print(json.dumps(manifest, indent=2, ensure_ascii=False))
+          PY
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OUT=smarttubetv/build/outputs/apk/release
+          cp $OUT/*_universal.apk "$RUNNER_TEMP/LumenTubio.apk"
+          gh release create "$TAG" $OUT/*.apk $OUT/tubio.json "$RUNNER_TEMP/LumenTubio.apk" \
+            --title "Lumen Tubio ${TAG#lumen-tubio-}" --notes "${{ github.event.inputs.changelog }}" --latest

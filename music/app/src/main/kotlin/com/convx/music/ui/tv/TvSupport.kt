@@ -69,8 +69,8 @@ object TubioBridge {
     const val EXTRA_VIDEO_ID = "app.tubio.extra.VIDEO_ID"
     const val EXTRA_PLAYLIST_ID = "app.tubio.extra.PLAYLIST_ID"
 
-    private const val PKG_RELEASE = "app.tubio"
-    private const val PKG_DEBUG = "app.tubio.debug"
+    private const val PKG_RELEASE = "app.lumen.tubio"
+    private const val PKG_DEBUG = "app.lumen.tubio.debug"
 
     @JvmStatic
     @Volatile
